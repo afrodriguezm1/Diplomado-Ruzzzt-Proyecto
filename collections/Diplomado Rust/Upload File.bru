@@ -1,0 +1,27 @@
+meta {
+  name: Upload File
+  type: http
+  seq: 5
+}
+
+post {
+  url: http://localhost:8000/upload
+  body: multipartForm
+  auth: inherit
+}
+
+headers {
+  Content-Type: multipart/form-data; boundary=<calculated when request is sent>
+}
+
+body:multipart-form {
+  : @file(C:\Users\Andres\Pictures\a29b220d-8d8f-4c3c-b9af-506d0a5d95ca.jpg)
+}
+
+body:file {
+  file: @file(C:\Users\Andres\Pictures\a29b220d-8d8f-4c3c-b9af-506d0a5d95ca.jpg) @contentType(image/jpeg)
+}
+
+settings {
+  encodeUrl: true
+}

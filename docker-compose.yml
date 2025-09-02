@@ -1,0 +1,52 @@
+services:
+  database:
+    image: postgres:17.5-alpine3.22
+    ports:
+      - ${DB_PORT}:5432
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d ${DB_NAME} -U ${DB_USER}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    container_name: api_app
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+      args:
+        - DATABASE_URL=postgres://${DB_USER}:${DB_PASSWORD}@database:${DB_PORT}/${DB_NAME}
+    ports:
+      - ${API_PORT}:${API_PORT}
+    environment:
+      - API_PORT=${API_PORT}
+      - DB_HOST=database
+      - DB_PORT=${DB_PORT}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_NAME=${DB_NAME}
+    depends_on:
+      database:
+        condition: service_healthy
+  # ollama:
+  #   build:
+  #     context: ollama
+  #     dockerfile: Dockerfile
+  #   ports:
+  #     - 11434:11434
+  #   volumes:
+  #     - ollama:/root/.ollama
+
+  # db_vector:
+  #   image: pgvector/pgvector:0.8.0-pg17
+  #   ports:
+  #     - ${DB_VECTOR_PORT}:5432
+  #   environment:
+  #     POSTGRES_USER: ${DB_VECTOR_USER}
+  #     POSTGRES_PASSWORD: ${DB_VECTOR_PASSWORD}
+  #     POSTGRES_DB: ${DB_VECTOR_NAME}
+
